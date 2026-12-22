@@ -1,0 +1,17 @@
+name: Build CRHack2
+on: workflow_dispatch
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: unzip -o CRHack.zip -d .
+      - run: sudo apt-get update && sudo apt-get install -y clang lld make git curl unzip
+      - run: git clone --recursive https://github.com/theos/theos.git "$HOME/theos"
+      - run: rm -rf "$HOME/theos/sdks" && git clone --depth 1 https://github.com/theos/sdks.git "$HOME/theos/sdks"
+      - run: echo "THEOS=$HOME/theos" >> "$GITHUB_ENV"
+      - run: cd CRHack && make clean && make THEOS_PACKAGE_SCHEME=rootless
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CRHack-dylib
+          path: CRHack/.theos/obj/CRHack.dylib
