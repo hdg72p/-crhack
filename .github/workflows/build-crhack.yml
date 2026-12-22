@@ -17,7 +17,7 @@ jobs:
 
       - name: Install Theos dependencies
         run: |
-          sudo apt-get update && sudo apt-get install -y clang lld make git curl unzip ldid fakeroot
+          sudo apt-get update && sudo apt-get install -y clang lld make git curl unzip
           git clone --recursive https://github.com/theos/theos.git "$HOME/theos"
           git clone https://github.com/theos/sdks.git "$HOME/theos/sdks"
           echo "THEOS=$HOME/theos" >> "$GITHUB_ENV"
@@ -26,7 +26,7 @@ jobs:
         working-directory: CRHack
         run: |
           make clean
-          make package
+          make THEOS_PACKAGE_SCHEME=rootless
           find .theos -type f \( -name 'CRHack.dylib' -o -name '*.deb' \) -print
 
       - name: Upload dylib
