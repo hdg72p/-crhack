@@ -8,7 +8,7 @@ on:
 
 jobs:
   build:
-    runs-on: macos-14
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
 
@@ -17,7 +17,7 @@ jobs:
 
       - name: Install Theos dependencies
         run: |
-          brew install ldid dpkg
+          sudo apt-get update && sudo apt-get install -y clang lld make git curl unzip ldid fakeroot
           git clone --recursive https://github.com/theos/theos.git "$HOME/theos"
           git clone https://github.com/theos/sdks.git "$HOME/theos/sdks"
           echo "THEOS=$HOME/theos" >> "$GITHUB_ENV"
