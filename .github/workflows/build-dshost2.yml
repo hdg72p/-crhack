@@ -1,0 +1,17 @@
+name: Build DSHost
+on: workflow_dispatch
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: unzip -o DSHost.zip -d .
+      - run: sudo apt-get update && sudo apt-get install -y clang lld make git curl unzip zip
+      - run: git clone --depth 1 https://github.com/theos/sdks.git "$HOME/sdks"
+      - run: SDK=$(ls -d "$HOME"/sdks/iPhoneOS*.sdk | sort -V | tail -1) && clang -fuse-ld=lld -target arm64-apple-ios14.0 -isysroot "$SDK" -fobjc-arc -framework UIKit -framework Foundation -o DSHost DSHost/main.m
+      - run: mkdir -p Payload/DSHost.app/Frameworks && cp DSHost DSHost/Info.plist Payload/DSHost.app/ && cp DSHost/Frameworks/*.dylib Payload/DSHost.app/Frameworks/ && chmod 755 DSHost Payload/DSHost.app/Frameworks/*.dylib
+      - run: cd Payload && zip -q -r ../DSHost.ipa DSHost.app
+      - uses: actions/upload-artifact@v4
+        with:
+          name: DSHost-ipa
+          path: DSHost.ipa
