@@ -1,0 +1,17 @@
+name: Build YiAnKeyGen
+on: workflow_dispatch
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: unzip -o YiAnKeyGen.zip -d .
+      - run: sudo apt-get update && sudo apt-get install -y clang lld make git curl unzip zip
+      - run: git clone --depth 1 https://github.com/theos/sdks.git "$HOME/sdks"
+      - run: SDK=$(ls -d "$HOME"/sdks/iPhoneOS*.sdk | sort -V | tail -1) && clang -fuse-ld=lld -target arm64-apple-ios15.0 -isysroot "$SDK" -fobjc-arc -framework UIKit -framework Foundation -o YiAnKeyGen YiAnKeyGen/main.m
+      - run: mkdir -p Payload/YiAnKeyGen.app && cp YiAnKeyGen YiAnKeyGen/Info.plist YiAnKeyGen/keygen.html Payload/YiAnKeyGen.app/ && chmod 755 YiAnKeyGen
+      - run: cd Payload && zip -q -r ../YiAnKeyGen.ipa YiAnKeyGen.app
+      - uses: actions/upload-artifact@v4
+        with:
+          name: YiAnKeyGen-ipa
+          path: YiAnKeyGen.ipa
