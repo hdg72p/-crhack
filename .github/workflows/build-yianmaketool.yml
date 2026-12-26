@@ -1,0 +1,17 @@
+name: Build YiAnMakeTool
+on: workflow_dispatch
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: unzip -o YiAnMakeTool.zip -d .
+      - run: sudo apt-get update && sudo apt-get install -y clang lld make git curl unzip zip
+      - run: git clone --depth 1 https://github.com/theos/sdks.git "$HOME/sdks"
+      - run: SDK=$(ls -d "$HOME"/sdks/iPhoneOS*.sdk | sort -V | tail -1) && clang -fuse-ld=lld -target arm64-apple-ios15.0 -isysroot "$SDK" -fobjc-arc -framework UIKit -framework WebKit -framework Foundation -o YiAnMakeTool YiAnMakeTool/main.m
+      - run: mkdir -p Payload/YiAnMakeTool.app && cp YiAnMakeTool YiAnMakeTool/Info.plist YiAnMakeTool/tool.html Payload/YiAnMakeTool.app/ && chmod 755 YiAnMakeTool
+      - run: cd Payload && zip -q -r ../YiAnMakeTool.ipa YiAnMakeTool.app
+      - uses: actions/upload-artifact@v4
+        with:
+          name: YiAnMakeTool-ipa
+          path: YiAnMakeTool.ipa
